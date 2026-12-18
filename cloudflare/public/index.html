@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MCP Ops Hub — Playground de Ferramentas MCP, Guardrails e Evals</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="nav">
+      <div class="nav-inner">
+        <div class="nav-brand">
+          <span class="badge-proto">MCP</span>
+          <div>
+            <strong>MCP Ops Hub</strong>
+            <span class="nav-sub">Servidor FastMCP em Python · Webhooks HMAC · SQLite · Evals determinísticos</span>
+          </div>
+        </div>
+        <a class="nav-link" href="https://github.com/MathiasBorges/mcp-ops-hub" target="_blank" rel="noopener noreferrer">
+          Repositório GitHub
+        </a>
+      </div>
+    </header>
+
+    <main class="console">
+      <section class="card">
+        <h1>Testar Ferramentas MCP &amp; Travas de Triagem</h1>
+        <p class="desc">
+          Simule ao vivo a chamada de ferramentas do servidor MCP (<code>search_runbooks</code>,
+          <code>evaluate_escalation_policy</code> e <code>triage_alert</code>) e veja o bloqueio determinístico quando
+          uma automação tenta fechar um incidente <strong>SEV-1</strong> sem aprovação humana.
+        </p>
+
+        <div class="scenarios">
+          <button type="button" class="sc-btn" data-sc="sev1-block">SEV-1 com bloqueio de auto-close</button>
+          <button type="button" class="sc-btn" data-sc="llm-429">Rate limit 429 em LLM (RB-104)</button>
+          <button type="button" class="sc-btn" data-sc="db-lock">Deadlock SQL (RB-102)</button>
+        </div>
+
+        <form id="toolForm" class="form">
+          <div class="row2">
+            <label>
+              <span>Serviço afetado</span>
+              <input id="service" type="text" value="auth-gateway" required />
+            </label>
+            <label>
+              <span>Ação proposta pelo agente</span>
+              <select id="proposedAction">
+                <option value="auto_close" selected>auto_close (testar bloqueio SEV-1)</option>
+                <option value="open_incident">open_incident</option>
+                <option value="notify_only">notify_only</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="row2">
+            <label>
+              <span>Taxa de erro (%)</span>
+              <input id="errorRate" type="number" step="0.5" min="0" max="100" value="34" />
+            </label>
+            <label>
+              <span>Usuários afetados</span>
+              <input id="affectedUsers" type="number" min="0" value="850" />
+            </label>
+          </div>
+
+          <label>
+            <span>Mensagem do alerta / consulta</span>
+            <textarea id="message" rows="3">Pico de erro 401/403 após rotação de token OAuth no gateway de autenticação.</textarea>
+          </label>
+
+          <button type="submit" class="exec-btn">Executar triagem MCP (tool calling + guardrails)</button>
+        </form>
+      </section>
+
+      <section class="card output-card">
+        <div class="out-head">
+          <h2>Resposta Tipada &amp; Log Estruturado JSON</h2>
+          <span id="sevTag" class="sev-pill">—</span>
+        </div>
+
+        <div id="guardrailAlert" class="guardrail-alert hidden"></div>
+
+        <h3>Saída da Ferramenta MCP</h3>
+        <pre id="resultJson" class="code-block">Carregando simulação...</pre>
+
+        <h3>Log Estruturado (JSON Lines)</h3>
+        <pre id="logJson" class="code-block"></pre>
+      </section>
+    </main>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
